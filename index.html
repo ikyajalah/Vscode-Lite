@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebCode PRO - VS Code Clone</title>
+<style>
+:root{--bg:#1e1e1e;--bg2:#252526;--bg3:#333;--accent:#007acc;--txt:#ccc;--dim:#858585;--bdr:#3e3e42;--ok:#4ec9b0;--err:#f48771;--warn:#cca700;--pur:#c586c0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:14px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:4px}
+textarea{flex:1;background:var(--bg);color:#d4d4d4;border:none;padding:15px;font-family:Consolas,monospace;font-size:14px;resize:none;outline:none;line-height:1.5;white-space:pre;overflow:auto}
+.navbar{height:35px;background:var(--bg3);display:flex;align-items:center;padding:0 10px;justify-content:space-between;border-bottom:1px solid var(--bdr)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;color:#fff;font-size:13px}
+.logo{width:20px;height:20px;background:var(--accent);border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold}
+.btn{background:#2da042;color:#fff;border:none;padding:5px 14px;border-radius:3px;cursor:pointer;font-weight:600;font-size:12px}
+.btn-blue{background:var(--accent)}
+.btn-gray{background:#555}
+.btn:hover{opacity:.9}
+.sidebar{width:220px;background:var(--bg2);display:flex;flex-direction:column;border-right:1px solid var(--bdr);transition:transform .3s;z-index:10}
+.sidebar.hid{transform:translateX(-100%)}
+.sidebar-header{padding:10px 15px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--dim)}
+.file-item{padding:6px 15px 6px 25px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:8px}
+.file-item:hover{background:#2a2d2e}
+.file-item.active{background:#37373d;border-left:2px solid var(--accent)}
+.sidebar-toggler{display:none;color:#fff;font-size:18px;cursor:pointer}
+.sidebar-footer{margin-top:auto;padding:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--dim)}
+.main{flex:1;display:flex;flex-direction:column}
+.tabs{background:var(--bg3);display:flex;overflow-x:auto;min-height:35px;align-items:center}
+.tab{padding:8px 12px;background:#2d2d2d;font-size:13px;border-right:1px solid #1e1e1e;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px;min-width:100px;position:relative;color:var(--dim)}
+.tab.active{background:var(--bg);color:#fff}
+.tab.active::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+.tab-close{font-size:14px;opacity:.6;cursor:pointer}
+.code-area{flex:1;display:flex;overflow:auto}
+.line-nums{width:45px;background:var(--bg);color:var(--dim);text-align:right;padding:15px 5px;font-family:Consolas,monospace;font-size:14px;line-height:1.5;user-select:none;border-right:1px solid var(--bdr);opacity:.5}
+.term{height:25%;min-height:100px;background:var(--bg);border-top:1px solid var(--bdr);display:flex;flex-direction:column}
+.term-head{padding:6px 15px;background:var(--bg3);font-size:11px;font-weight:700;display:flex;justify-content:space-between;text-transform:uppercase}
+.term-out{flex:1;padding:10px 15px;font-family:Consolas,monospace;font-size:13px;overflow-y:auto;white-space:pre-wrap;line-height:1.4}
+.log-info{color:#75beff}.log-ok{color:var(--ok)}.log-err{color:var(--err)}.log-warn{color:var(--warn)}
+.status{height:22px;background:var(--accent);color:#fff;display:flex;align-items:center;padding:0 10px;justify-content:space-between;font-size:12px}
+.statusL,.statusR{display:flex;align-items:center;gap:15px}
+.settings{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:100;display:none;justify-content:center;align-items:center}
+.settings.show{display:flex}
+.setPanel{background:var(--bg2);width:90%;max-width:350px;border-radius:8px;border:1px solid var(--bdr)}
+.setHead{padding:15px 20px;border-bottom:1px solid var(--bdr);font-size:16px;font-weight:700;display:flex;justify-content:space-between}
+.setBody{padding:20px}
+.setOpt{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bdr);align-items:center}
+.toggle{width:40px;height:22px;background:#555;border-radius:11px;position:relative;cursor:pointer}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%}
+.toggle.on::after{transform:translateX(18px)}
+.mobile-bar{display:none;padding:8px;background:var(--bg3);gap:8px;overflow-x:auto}
+.mob-btn{padding:8px 12px;background:#333;color:#fff;border:none;border-radius:4px;font-size:11px;white-space:nowrap}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:200;display:none;justify-content:center;align-items:center}
+.modal.show{display:flex}
+.modal-content{background:var(--bg2);padding:20px;border-radius:8px;width:90%;max-width:300px}
+.modal-content h3{margin-bottom:15px;color:#fff}
+.modal-content input{width:100%;padding:8px;margin-bottom:10px;background:var(--bg);color:var(--txt);border:1px solid var(--bdr);border-radius:4px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+.modal-actions button{padding:8px 16px;border:none;border-radius:4px;cursor:pointer}
+.modal-actions .btn-cancel{background:#555;color:#fff}
+.modal-actions .btn-confirm{background:var(--accent);color:#fff}
+@media(max-width:768px){
+.sidebar-toggler{display:block}
+.sidebar{position:fixed;height:100%;transform:translateX(-100%)}
+.sidebar.on{transform:translateX(0)}
+.navbar{height:45px}
+.mobile-bar{display:flex}
+.term{height:150px;position:fixed;bottom:22px;left:0;right:0}
+}
+</style>
+</head>
+<body>
+
+<!-- SETTINGS -->
+<div class="settings" id="setPanel">
+<div class="setPanel">
+<div class="setHead"><span>⚙ Settings</span><span style="cursor:pointer" onclick="toggleSet()">×</span></div>
+<div class="setBody">
+<div class="setOpt"><span>Auto Save</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+<div class="setOpt"><span>Word Wrap</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+<div class="setOpt"><button class="btn btn-gray" onclick="clearStorage()">🗑 Clear Data</button></div>
+</div>
+</div>
+</div>
+
+<!-- NEW FILE MODAL -->
+<div class="modal" id="newFileModal">
+<div class="modal-content">
+<h3>📄 File Baru</h3>
+<input type="text" id="newFileName" placeholder="nama.js">
+<div class="modal-actions">
+<button class="btn-cancel btn" onclick="closeModal('newFileModal')">Batal</button>
+<button class="btn-confirm btn" onclick="createFile()">Buat</button>
+</div>
+</div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+<div style="display:flex;align-items:center;gap:10px">
+<div class="sidebar-toggler" onclick="toggleSide()">☰</div>
+<div class="brand"><div class="logo">W</div> WebCode PRO</div>
+</div>
+<div style="display:flex;align-items:center;gap:5px">
+<button class="btn btn-save" onclick="saveFile()">Save</button>
+<button class="btn" onclick="runCode()">▶ Run</button>
+</div>
+</nav>
+
+<!-- MOBILE TOOLBAR -->
+<div class="mobile-bar">
+<button class="mob-btn" onclick="openModal('newFileModal')">+ New</button>
+<button class="mob-btn" onclick="saveFile()">Save</button>
+<button class="mob-btn" onclick="toggleSet()">⚙</button>
+<button class="mob-btn" onclick="runCode()" style="background:var(--ok)">▶ Run</button>
+</div>
+
+<!-- MAIN -->
+<div style="display:flex;flex:1;height:calc(100vh-35px)">
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+<div class="sidebar-header">EXPLORER</div>
+<div id="fileList">
+<div class="file-item active" onclick="openF('index.html',this)">📄 index.html</div>
+<div class="file-item" onclick="openF('style.css',this)">📄 style.css</div>
+<div class="file-item" onclick="openF('script.js',this)">📄 script.js</div>
+</div>
+<div class="sidebar-footer">
+<div style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;background:var(--ok);border-radius:50%"></span> Ready</div>
+<div>v2.0 PRO</div>
+</div>
+</div>
+
+<!-- EDITOR -->
+<div class="main">
+<div class="tabs" id="tabBar">
+<div class="tab active" id="currTab">index.html <span class="tab-close" onclick="closeTab()">×</span></div>
+</div>
+<div class="code-area">
+<div class="line-nums" id="lines">1</div>
+<textarea id="editor" spellcheck="false" onscroll="syncScroll()" onkeyup="updateCursor()" onmouseup="updateCursor()"></textarea>
+</div>
+</div>
+</div>
+</div>
+
+<!-- TERMINAL -->
+<div class="term">
+<div class="term-head">
+<span>TERMINAL</span>
+<span style="cursor:pointer;opacity:.7" onclick="cls()">[CLEAR]</span>
+</div>
+<div class="term-out" id="out"><span class="log-info">> WebCode PRO siap...</span></div>
+</div>
+
+<!-- STATUS -->
+<div class="status">
+<div class="statusL"><span id="fInfo">index.html</span><span id="curPos">Ln 1, Col 1</span></div>
+<div class="statusR"><span>UTF-8</span><span>JavaScript</span></div>
+</div>
+
+<script>
+var files={
+"index.html":"<h1>Hello World!</h1>\n<script>\nconsole.log('Started...');\nalert('Halo User!');\nconsole.log('Success!');\n<\/script>",
+"style.css":"body{\n  background:#f5f5f5;\n  font-family:sans-serif;\n}\nh1{\n  color:#007acc;\n}",
+"script.js":"function greet(nama){\n  return 'Halo, ' + nama;\n}\nconsole.log(greet('User'));\nalert(greet('User'));"
+};
+var curr="index.html";
+var editor=document.getElementById("editor");
+var lines=document.getElementById("lines");
+var out=document.getElementById("out");
+
+function upLines(){
+  var n=editor.value.split("\n").length;
+  lines.innerHTML=Array(n).fill(0).map((_,i)=>i+1).join("<br>");
+}
+editor.addEventListener("input",upLines);
+editor.addEventListener("scroll",function(){lines.scrollTop=editor.scrollTop;});
+
+function updateCursor(){
+  var p=editor.selectionStart;
+  var l=editor.value.substr(0,p).split("\n");
+  document.getElementById("curPos").innerText="Ln "+l.length+", Col "+l[l.length-1].length;
+}
+
+function openF(n,e){
+  curr=n;
+  document.querySelectorAll(".file-item").forEach(function(x){x.classList.remove("active")});
+  e.classList.add("active");
+  editor.value=files[n];
+  document.getElementById("currTab").innerHTML=n+' <span class="tab-close" onclick="closeTab()">×</span>';
+  document.getElementById("fInfo").innerText=n;
+  upLines();
+  if(window.innerWidth<=768)toggleSide();
+}
+
+function toggleSide(){
+  document.getElementById("sidebar").classList.toggle("on");
+}
+
+function toggleSet(){
+  document.getElementById("setPanel").classList.toggle("show");
+}
+
+function openModal(id){
+  document.getElementById(id).classList.add("show");
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove("show");
+}
+
+function cls(){
+  out.innerHTML='<span class="log-info">> Cleared.</span>';
+}
+
+function runCode(){
+  cls();
+  out.innerHTML+='\n<span class="log-info">> Running '+curr+'...</span>';
+  if(curr.endsWith(".js")){
+    try{
+      var cons={log:function(m){out.innerHTML+='\n<span class="log-ok">'+m+'</span>'}};
+      new Function(cons,files[curr])(cons);
+      out.innerHTML+='\n<span class="log-ok">> Done.</span>';
+    }catch(e){
+      out.innerHTML+='\n<span class="log-err">Error: '+e.message+'</span>';
+    }
+  }else{
+    out.innerHTML+='\n<span class="log-warn">Use .js file to run.</span>';
+  }
+}
+
+function saveFile(){
+  files[curr]=editor.value;
+  out.innerHTML+='\n<span class="log-ok">> Saved '+curr+'</span>';
+}
+
+function createFile(){
+  var name=document.getElementById("newFileName").value;
+  if(name){
+    files[name]="";
+    var div=document.createElement("div");
+    div.className="file-item";
+    div.innerHTML="📄 "+name;
+    div.onclick=function(){openF(name,this)};
+    document.getElementById("fileList").appendChild(div);
+    closeModal("newFileModal");
+    openF(name,div);
+    out.innerHTML+='\n<span class="log-info">> Created '+name+'</span>';
+  }
+}
+
+function closeTab(){
+  out.innerHTML+='\n<span class="log-info">> Tab closed.</span>';
+}
+
+function clearStorage(){
+  localStorage.clear();
+  out.innerHTML+='\n<span class="log-info">> Storage cleared.</span>';
+  toggleSet();
+}
+
+// Init
+editor.value=files["index.html"];
+upLines();
+</script>
+</body>
+</html>
